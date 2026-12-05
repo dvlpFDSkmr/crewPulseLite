@@ -41,3 +41,15 @@ yarn-error.log*
 next-env.d.ts
 
 /generated/prisma
+
+# Include SQL and Prisma files in the language bar
+*.sql linguist-detectable=true
+*.prisma linguist-detectable=true
+
+# Optional: Include other data/config/prose formats you want tracked
+*.json linguist-detectable=true
+*.yml linguist-detectable=true
+*.yaml linguist-detectable=true
+*.md linguist-detectable=true
+*.sh linguist-detectable=true
+
