@@ -1,18 +1,17 @@
-import { prisma } from "@/lib/prisma";
 import "dotenv/config";
+import { prisma } from "@/lib/prisma";
 
-// returns UTC, daysFromToday(2) = day after tomorrow day(-2) = day before yesterday
+// midnight UTC, offset days from today: daysFromToday(2) = day after tomorrow, daysFromToday(-2) = day before yesterday
 function daysFromToday(days: number) {
   const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDay() + days));
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days));
 }
 
 const users = [
-  { name: "Admin", email: "admin@crewpulse.test", role: "ADMIN" },
-  { name: "Dev", email: "dev@crewpulse.test", role: "EMPLOYEE" },
-  { name: "Jhon", email: "jhon@crewpulse.test", role: "EMPLOYEE" },
-  { name: "Aman", email: "aman@crewpulse.test", role: "EMPLOYEE" },
-] as const;
+  { name: "Dev", email: "dev@crewpulse.test" },
+  { name: "Jhon", email: "jhon@crewpulse.test" },
+  { name: "Aman", email: "aman@crewpulse.test" },
+];
 
 const stages = [
   {
@@ -53,29 +52,24 @@ const sampleProgress: Array<{
 ];
 
 async function seedUsers() {
+  // in order, so ids are Dev=1, Jhon=2, Aman=3 after a reset
   for (const user of users) {
     await prisma.user.upsert({
-      // finds whether email exists
       where: { email: user.email },
-      // if exists do this
-      update: { name: user.name, role: user.role },
-      // else do this
-      create: { name: user.name, email: user.email, role: user.role },
+      update: { name: user.name },
+      create: { name: user.name, email: user.email },
     });
   }
 }
 
 async function seedStagesAndCheckpoints() {
-  // update stages
   for (const stageData of stages) {
-    // save stage to be used for checkpoint
     const stage = await prisma.stage.upsert({
       where: { name: stageData.name },
       update: { order: stageData.order },
       create: { name: stageData.name, order: stageData.order },
     });
 
-    // update checkpoint under each stage
     for (let i = 0; i < stageData.checkpoints.length; i++) {
       const title = stageData.checkpoints[i];
       const order = i + 1; // checkpoints are numbered from 1
@@ -89,41 +83,35 @@ async function seedStagesAndCheckpoints() {
   }
 }
 
-// pending row for every checkpoint
+// one PENDING row for every user and every checkpoint
 async function seedEmptyProgress() {
-  // store all EMPLOYEES
-  const employees = await prisma.user.findMany({ where: { role: "EMPLOYEE" } });
-  // store all checkpoints
+  const allUsers = await prisma.user.findMany();
   const checkpoints = await prisma.checkpoint.findMany();
 
-  for (const employee of employees) {
-    // for every employee,
+  for (const user of allUsers) {
     for (const checkpoint of checkpoints) {
-      // for every checkpoint/employee
       await prisma.userProgress.upsert({
-        //  @@unique([userId, checkpointId]) in schema
-        where: { userId_checkpointId: { userId: employee.id, checkpointId: checkpoint.id } },
-        // if exist leave along
-        update: {},
-        create: { userId: employee.id, checkpointId: checkpoint.id, status: "PENDING" },
+        // @@unique([userId, checkpointId]) in schema
+        where: { userId_checkpointId: { userId: user.id, checkpointId: checkpoint.id } },
+        update: {}, // if it exists, leave it alone
+        create: { userId: user.id, checkpointId: checkpoint.id, status: "PENDING" },
       });
     }
   }
 }
 
-// for sample progress, initally all pending
+// apply the individual facts (DONE, deadlines, focus)
 async function seedSampleProgress() {
   for (const item of sampleProgress) {
     const { email, title, ...changes } = item;
 
-    // get user & checkpoint of that email
     const user = await prisma.user.findUnique({ where: { email } });
     const checkpoint = await prisma.checkpoint.findFirst({ where: { title } });
     if (!user || !checkpoint) continue; // skip if not found
 
     await prisma.userProgress.upsert({
       where: { userId_checkpointId: { userId: user.id, checkpointId: checkpoint.id } },
-      // Prisma ignores fields that are undefined, so only the values we provided get updated.
+      // undefined fields are ignored by Prisma, so only provided values are updated
       update: changes,
       create: {
         userId: user.id,
@@ -143,21 +131,23 @@ async function main() {
   await seedEmptyProgress();
   await seedSampleProgress();
 
-  const [users, stages, checkpoints, progress] = await Promise.all([
+  const [userCount, stageCount, checkpointCount, progressCount] = await Promise.all([
     prisma.user.count(),
     prisma.stage.count(),
     prisma.checkpoint.count(),
     prisma.userProgress.count(),
   ]);
 
-  console.log(`Seeded: ${users} users, ${stages} stages, ${checkpoints} checkpoints, ${progress} progress rows`);
+  console.log(
+    `Seeded: ${userCount} users, ${stageCount} stages, ${checkpointCount} checkpoints, ${progressCount} progress rows`,
+  );
 }
 
 main()
   .catch((e) => {
     process.exitCode = 1;
-    console.log(e);
+    console.error(e);
   })
   .finally(async () => {
-    prisma.$disconnect();
+    await prisma.$disconnect();
   });

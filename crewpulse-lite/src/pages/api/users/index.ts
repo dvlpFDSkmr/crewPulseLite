@@ -4,8 +4,8 @@ import { prisma } from "@/lib/prisma";
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     if (req.method === "GET") {
+      // all team members
       const users = await prisma.user.findMany({
-        where: { role: "EMPLOYEE" },
         orderBy: { id: "asc" },
         select: { id: true, name: true, email: true },
       });
