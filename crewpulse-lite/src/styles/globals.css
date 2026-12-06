@@ -119,3 +119,26 @@ button.pill {
   color: #991b1b;
   font-size: 13px;
 }
+
+/* left = bada, right = chhota */
+.layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.live-card {
+  background: white;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border: 2px solid transparent;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.live-card.selected {
+  border-color: #2563eb; /* khula hua card highlight */
+}
+.live-head {
+  cursor: pointer;
+}
