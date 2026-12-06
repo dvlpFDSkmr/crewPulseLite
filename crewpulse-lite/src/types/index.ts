@@ -41,3 +41,11 @@ export type Board = {
   users: BoardUser[];
   stages: Stage[];
 };
+
+export type FocusReply = {
+  groups: {
+    stageId: number;
+    stageName: string;
+    checkpoints: { checkpointId: number; title: string }[];
+  }[];
+};

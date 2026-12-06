@@ -1,15 +1,22 @@
-// One function for every API call from the browser.
-export async function api(url: string, method = "GET", body?: unknown) {
+// Browser se har API call ke liye ek function.
+export async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined, // GET has no body
+    body: body ? JSON.stringify(body) : undefined,
   });
 
-  const data = await res.json();
+  // Pehle text lo, phir JSON banane ki koshish karo.
+  // HTML ya khaali reply aaye to crash nahi hoga.
+  const text = await res.text();
+  let data: { error?: string } = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    // JSON nahi tha, data khaali rahega
+  }
 
-  // If the server said no, throw an Error with the server's "error" text
-  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
 
-  return data;
+  return data as T;
 }
