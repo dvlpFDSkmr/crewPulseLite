@@ -61,7 +61,6 @@ export default function Home() {
               users={users}
               progress={progress}
               defaultOpen={i === 0}
-              onChanged={load}
             />
           ))}
         </div>
@@ -73,4 +72,3 @@ export default function Home() {
     </div>
   );
 }
-

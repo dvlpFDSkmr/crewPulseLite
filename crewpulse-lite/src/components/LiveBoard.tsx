@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
 import { useSubmit } from "@/lib/useSubmit";
-import { getEntry, getFocus, statusOf, summary } from "@/lib/progress";
+import { getFocus, summary } from "@/lib/progress";
 import FocusPanel from "./FocusPanel";
 import type { Checkpoint, Progress, Stage, User } from "@/types";
 
@@ -19,7 +19,7 @@ export default function LiveBoard({ users, stages, checkpoints, progress, onChan
   const { error, run } = useSubmit(onChanged);
 
   function markDone(userId: number, checkpointId: number) {
-    run(() => api("/api/progress", "PATCH", { userId, checkpointId, done: true }));
+    run(() => api("/api/progress", "PATCH", { userId, checkpointId }));
   }
 
   return (
@@ -39,14 +39,11 @@ export default function LiveBoard({ users, stages, checkpoints, progress, onChan
             {/* onClick sirf head par, taaki andar ke buttons card ko toggle na karein */}
             <div className="live-head" onClick={() => setSelectedId(selected ? null : u.id)}>
               <strong>{u.name}</strong> <span className="muted">{pct}%</span>
+
               {focus && cp ? (
                 <div>
                   Focusing on: <b>{cp.title}</b>
-                  <span className="muted">
-                    {" "}
-                    - {stage?.name} - deadline {focus.deadline?.slice(0, 10) ?? "none"}{" "}
-                  </span>
-                  <span className={"pill pill-" + statusOf(focus).toLowerCase()}>{statusOf(focus)}</span>
+                  <span className="muted"> - {stage?.name}</span>
                 </div>
               ) : (
                 <div className="muted">No focus set - Click to choose</div>

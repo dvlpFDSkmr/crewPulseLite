@@ -56,7 +56,7 @@ model UserProgress {
   userId       Int
   checkpointId Int
   status       ProgressStatus @default(PENDING)
-  deadline     DateTime?
+  // deadline     DateTime?
   completedAt  DateTime?
   isFocus      Boolean        @default(false)
   createdAt    DateTime       @default(now())

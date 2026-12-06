@@ -1,20 +1,12 @@
 import type { Status } from "@/types";
 
-type Props = {
-  name: string;
-  status: Status;
-  isFocus: boolean;
-  onClick: () => void;
-};
+type Props = { name: string; status: Status; isFocus: boolean };
 
-export default function StatusPill({ name, status, isFocus, onClick }: Props) {
+export default function StatusPill({ name, status, isFocus }: Props) {
   return (
-    <button
-      className={"pill pill-" + status.toLowerCase() + (isFocus ? " pill-focus" : "")}
-      onClick={onClick}
-    >
+    <span className={"pill pill-" + status.toLowerCase() + (isFocus ? " pill-focus" : "")}>
       {status === "DONE" ? "✓ " : ""}
       {name}
-    </button>
+    </span>
   );
 }
