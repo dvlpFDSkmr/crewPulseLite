@@ -1,50 +1,74 @@
 import { useState } from "react";
-import { getEntry } from "@/lib/progress";
-import StatusPill from "./StatusPill";
 import type { Checkpoint, Progress, Stage, User } from "@/types";
 
 type Props = {
   stage: Stage;
-  checkpoints: Checkpoint[]; // for that stage
+  checkpoints: Checkpoint[];
   users: User[];
-  progress: Progress[]; // all entries
-  defaultOpen: boolean;
+  progress: Progress[];
 };
 
-export default function StageAccordion({ stage, checkpoints, users, progress, defaultOpen }: Props) {
-  const [open, setOpen] = useState(defaultOpen);
-  const done = checkpoints.filter(
-    (cp) => users.length > 0 && users.every((u) => getEntry(progress, u.id, cp.id)?.status === "DONE"),
-  ).length;
-  const total = checkpoints.length;
+export default function StageAccordion({ stage, checkpoints, users, progress }: Props) {
+  // false = band, true = khula
+  const [open, setOpen] = useState(false);
+
+  // checkpoint tab done jab sab users ne DONE kiya ho
+  let doneCount = 0;
+  for (const cp of checkpoints) {
+    const rows = progress.filter((p) => p.checkpointId === cp.id);
+    if (rows.length > 0 && rows.every((p) => p.status === "DONE")) {
+      doneCount++;
+    }
+  }
 
   return (
-    <section className="card">
-      <button className="stage-head" onClick={() => setOpen(!open)}>
-        <span>
-          {open ? "➖" : "➕"} Stage : {stage.id}{" "}
-          <b>
-            <i>{stage.name}</i>
-          </b>
-        </span>
-        <span className="muted">
-          {done} of {total} done
+    <div className="stage">
+      <button className="stage-button" onClick={() => setOpen(!open)}>
+        {open ? "-" : "+"} {stage.name}{" "}
+        <span className="small">
+          ({doneCount} of {checkpoints.length} done)
         </span>
       </button>
 
-      {open &&
-        checkpoints.map((cp) => (
-          <div className="row" key={cp.id}>
-            <span>{cp.title}</span>
-            <span className="pills">
-              {users.map((u) => {
-                const entry = getEntry(progress, u.id, cp.id);
-                if (!entry) return null;
-                return <StatusPill key={u.id} name={u.name} status={entry.status} isFocus={entry.isFocus} />;
-              })}
-            </span>
-          </div>
-        ))}
-    </section>
+      {open && (
+        <div className="stage-body">
+          {checkpoints.map((cp) => (
+            <div key={cp.id} className="row">
+              <b>{cp.title}</b>
+
+              <div className="users">
+                {users.map((u) => {
+                  const row = progress.find((p) => p.userId === u.id && p.checkpointId === cp.id);
+                  if (!row) return null;
+
+                  // done: ✅ naam, in progress: ⏳ naam, not done: naam (TBD)
+                  if (row.status === "DONE") {
+                    return (
+                      <span key={u.id} className="user done">
+                        ✅ {u.name}
+                      </span>
+                    );
+                  }
+
+                  if (row.isFocus) {
+                    return (
+                      <span key={u.id} className="user inprogress">
+                        ⏳ {u.name}
+                      </span>
+                    );
+                  }
+
+                  return (
+                    <span key={u.id} className="user notdone">
+                      {u.name} <small>(TBD)</small>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

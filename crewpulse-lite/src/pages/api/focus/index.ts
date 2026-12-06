@@ -25,8 +25,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
     // 2. Group by stage.
-    // Rows are already sorted by stage, so rows of the same stage sit next
-    // to each other. We only compare with the LAST group, no searching needed.
     const groups: Group[] = [];
 
     for (const row of rows) {

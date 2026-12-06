@@ -20,16 +20,12 @@ export default function AddUserForm({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <strong className="muted">ADD USER</strong>
-      <label className="field">
-        Name <input value={name} onChange={(e) => setName(e.target.value)} required />
-      </label>
-      <label className="field">
-        Email <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      </label>
-      <button className="btn btn-primary">Add user</button>
-      {error && <div className="error">{error}</div>}
+    <form className="line" onSubmit={submit}>
+      <b>User</b>
+      <input placeholder="name" value={name} onChange={(e) => setName(e.target.value)} required />{" "}
+      <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} required />{" "}
+      <button>Add</button>
+      {error && <span className="error">{error}</span>}
     </form>
   );
 }

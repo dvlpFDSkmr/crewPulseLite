@@ -11,12 +11,10 @@ import LiveBoard from "@/components/LiveBoard";
 export default function Home() {
   const [board, setBoard] = useState<Board | null>(null);
 
-  // Har change ke baad yahi chalta hai
   async function load() {
     setBoard(await api<Board>("/api/board"));
   }
 
-  // Page khulte hi ek baar load
   useEffect(() => {
     api<Board>("/api/board").then(setBoard);
   }, []);
@@ -28,36 +26,38 @@ export default function Home() {
 
   return (
     <div>
-      <div className="card">
-        <strong>Team progress {pct}%</strong>
-        <div className="progress-track">
-          <div className="progress-fill" style={{ width: pct + "%" }} />
-        </div>
+      <div className="box">
+        <h2>Team progress: {pct}%</h2>
+        <progress value={pct} max={100} style={{ width: "100%" }} />
       </div>
 
-      <div className="forms-row">
+      <div className="box">
+        <h2>Add in main sheet</h2>
         <AddUserForm onChanged={load} />
         <AddStageForm onChanged={load} />
         <AddCheckpointForm stages={stages} onChanged={load} />
       </div>
 
-      <div className="grid2">
-        <div>
-          {stages.map((s, i) => (
+      <div className="columns">
+        {/* left: stages */}
+        <div className="left">
+          <h2>Stages</h2>
+          {stages.map((s) => (
             <StageAccordion
               key={s.id}
               stage={s}
               checkpoints={checkpoints.filter((c) => c.stageId === s.id)}
               users={users}
               progress={progress}
-              defaultOpen={i === 0}
             />
           ))}
         </div>
 
-        <aside>
+        {/* right: users */}
+        <div className="right">
+          <h2>Team</h2>
           <LiveBoard users={users} stages={stages} checkpoints={checkpoints} progress={progress} onChanged={load} />
-        </aside>
+        </div>
       </div>
     </div>
   );

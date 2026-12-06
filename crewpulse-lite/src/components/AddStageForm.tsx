@@ -18,13 +18,11 @@ export default function AddStageForm({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <strong className="muted">ADD STAGE</strong>
-      <label className="field">
-        Name <input value={name} onChange={(e) => setName(e.target.value)} required />
-      </label>
-      <button className="btn btn-primary">Add stage</button>
-      {error && <div className="error">{error}</div>}
+    <form className="line" onSubmit={submit}>
+      <b>Stage</b>
+      <input placeholder="name" value={name} onChange={(e) => setName(e.target.value)} required />{" "}
+      <button>Add</button>
+      {error && <span className="error">{error}</span>}
     </form>
   );
 }

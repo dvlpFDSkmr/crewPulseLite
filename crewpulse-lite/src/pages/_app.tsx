@@ -3,11 +3,11 @@ import "../styles/globals.css";
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
-    <>
-      <header className="topbar">CrewPulse CKP</header>
-      <main className="page">
+    <div>
+      <div className="top">CrewPulse Checkpoints</div>
+      <div className="page">
         <Component {...pageProps} />
-      </main>
-    </>
+      </div>
+    </div>
   );
 }
