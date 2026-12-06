@@ -7,13 +7,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { userId, checkpointId, focus } = req.body;
   const where = { userId_checkpointId: { userId, checkpointId } };
 
-  // Focus: purana band, naya on
+  // Task shuru karo
   if (focus) {
-    await prisma.userProgress.updateMany({ where: { userId }, data: { isFocus: false } });
     return res.json(await prisma.userProgress.update({ where, data: { isFocus: true } }));
   }
 
-  // Warna Done: DONE karo, focus hatao
+  // Warna Done
   res.json(
     await prisma.userProgress.update({
       where,

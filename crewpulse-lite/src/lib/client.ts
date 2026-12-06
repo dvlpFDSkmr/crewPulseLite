@@ -1,7 +1,7 @@
 // Browser se har API call ke liye ek function
-export async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
+export async function api(url: string, method = "GET", body?: object) {
   const res = await fetch(url, {
-    method,
+    method: method,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });

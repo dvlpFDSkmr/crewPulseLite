@@ -31,7 +31,10 @@ export default function LiveBoard({ users, stages, checkpoints, progress, onChan
         return (
           <div key={u.id} className="box">
             <h3>
-              {u.name} <span className="small"><i style={{color: "green"}}>{percent(myRows)}%</i> of 100%</span>
+              {u.name}{" "}
+              <span className="small">
+                <i style={{ color: "green" }}>{percent(myRows)}%</i> of 100%
+              </span>
             </h3>
 
             <div className="line">

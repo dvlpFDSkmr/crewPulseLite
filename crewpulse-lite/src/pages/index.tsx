@@ -12,11 +12,11 @@ export default function Home() {
   const [board, setBoard] = useState<Board | null>(null);
 
   async function load() {
-    setBoard(await api<Board>("/api/board"));
+    setBoard(await api("/api/board"));
   }
 
   useEffect(() => {
-    api<Board>("/api/board").then(setBoard);
+    api("/api/board").then(setBoard);
   }, []);
 
   if (!board) return <p>Loading...</p>;

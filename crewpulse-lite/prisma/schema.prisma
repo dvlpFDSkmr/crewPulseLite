@@ -19,18 +19,18 @@ enum ProgressStatus {
 }
 
 model User {
-  id       Int      @id @default(autoincrement())
-  name     String
-  email    String   @unique
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
   createdAt DateTime @default(now())
 
   progress UserProgress[]
 }
 
 model Stage {
-  id       Int      @id @default(autoincrement())
-  name     String   @unique
-  order    Int      @default(0)
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  order     Int      @default(0)
   createdAt DateTime @default(now())
 
   checkpoints Checkpoint[]
