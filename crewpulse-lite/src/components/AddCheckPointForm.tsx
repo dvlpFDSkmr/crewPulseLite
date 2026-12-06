@@ -1,25 +1,22 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
-import { useSubmit } from "@/lib/useSubmit";
 import type { Stage } from "@/types";
 
-export default function AddCheckpointForm({
-  stages,
-  onChanged,
-}: {
-  stages: Stage[];
-  onChanged: () => void;
-}) {
+export default function AddCheckpointForm({ stages, onChanged }: { stages: Stage[]; onChanged: () => void }) {
   const [stageId, setStageId] = useState("");
   const [title, setTitle] = useState("");
-  const { busy, error, run } = useSubmit(onChanged);
+  const [error, setError] = useState("");
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    run(async () => {
+    try {
       await api("/api/checkpoints", "POST", { stageId: Number(stageId), title });
       setTitle(""); // stage wahi rehne do
-    });
+      setError("");
+      onChanged();
+    } catch (err) {
+      setError((err as Error).message);
+    }
   }
 
   return (
@@ -39,9 +36,7 @@ export default function AddCheckpointForm({
       <label className="field">
         Title <input value={title} onChange={(e) => setTitle(e.target.value)} required />
       </label>
-      <button className="btn btn-primary" disabled={busy}>
-        Add checkpoint
-      </button>
+      <button className="btn btn-primary">Add checkpoint</button>
       {error && <div className="error">{error}</div>}
     </form>
   );

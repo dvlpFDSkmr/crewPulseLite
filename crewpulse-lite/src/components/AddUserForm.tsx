@@ -1,19 +1,22 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
-import { useSubmit } from "@/lib/useSubmit";
 
 export default function AddUserForm({ onChanged }: { onChanged: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const { busy, error, run } = useSubmit(onChanged);
+  const [error, setError] = useState("");
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    run(async () => {
+    try {
       await api("/api/users", "POST", { name, email });
       setName("");
       setEmail("");
-    });
+      setError("");
+      onChanged();
+    } catch (err) {
+      setError((err as Error).message);
+    }
   }
 
   return (
@@ -23,12 +26,9 @@ export default function AddUserForm({ onChanged }: { onChanged: () => void }) {
         Name <input value={name} onChange={(e) => setName(e.target.value)} required />
       </label>
       <label className="field">
-        Email{" "}
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        Email <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </label>
-      <button className="btn btn-primary" disabled={busy}>
-        Add user
-      </button>
+      <button className="btn btn-primary">Add user</button>
       {error && <div className="error">{error}</div>}
     </form>
   );

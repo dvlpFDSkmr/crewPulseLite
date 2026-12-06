@@ -5,9 +5,9 @@ import type { Checkpoint, Progress, Stage, User } from "@/types";
 
 type Props = {
   stage: Stage;
-  checkpoints: Checkpoint[]; // sirf is stage ke
+  checkpoints: Checkpoint[]; // for that stage
   users: User[];
-  progress: Progress[]; // saari entries
+  progress: Progress[]; // all entries
   defaultOpen: boolean;
 };
 

@@ -6,15 +6,6 @@ export async function api<T = unknown>(url: string, method = "GET", body?: unkno
     body: body ? JSON.stringify(body) : undefined,
   });
 
-  // HTML ya khaali reply aaye to bhi crash nahi hoga
-  const text = await res.text();
-  let data: { error?: string } = {};
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    // JSON nahi tha
-  }
-
-  if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
-  return data as T;
+  if (!res.ok) throw new Error("Request failed (" + res.status + ")");
+  return res.json();
 }

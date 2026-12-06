@@ -10,25 +10,17 @@ import LiveBoard from "@/components/LiveBoard";
 
 export default function Home() {
   const [board, setBoard] = useState<Board | null>(null);
-  const [error, setError] = useState("");
 
-  // Board dobara load karne ke liye. Har change ke baad yahi chalta hai.
+  // Har change ke baad yahi chalta hai
   async function load() {
-    try {
-      setBoard(await api<Board>("/api/board"));
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    setBoard(await api<Board>("/api/board"));
   }
 
   // Page khulte hi ek baar load
   useEffect(() => {
-    api<Board>("/api/board")
-      .then(setBoard)
-      .catch((e) => setError(e.message));
+    api<Board>("/api/board").then(setBoard);
   }, []);
 
-  if (error) return <p>{error}</p>;
   if (!board) return <p>Loading...</p>;
 
   const { users, stages, checkpoints, progress } = board;
@@ -37,7 +29,7 @@ export default function Home() {
   return (
     <div>
       <div className="card">
-        <div>Team progress {pct}%</div>
+        <strong>Team progress {pct}%</strong>
         <div className="progress-track">
           <div className="progress-fill" style={{ width: pct + "%" }} />
         </div>
