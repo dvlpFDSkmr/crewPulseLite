@@ -1,23 +1,17 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
+import { useSubmit } from "@/lib/useSubmit";
 
 export default function AddStageForm({ onChanged }: { onChanged: () => void }) {
   const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { busy, error, run } = useSubmit(onChanged);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
+    run(async () => {
       await api("/api/stages", "POST", { name });
       setName("");
-      onChanged();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-    setBusy(false);
+    });
   }
 
   return (

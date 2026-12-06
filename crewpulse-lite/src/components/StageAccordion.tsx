@@ -1,30 +1,41 @@
 import { Fragment, useState } from "react";
+import { api } from "@/lib/client";
+import { getEntry, statusOf, summary } from "@/lib/progress";
 import StatusPill from "./StatusPill";
 import DeadlineEditor from "./DeadlineEditor";
-import { countPills } from "@/lib/progress";
-import type { BoardUser, Checkpoint, Stage } from "@/types";
+import type { Checkpoint, Progress, Stage, User } from "@/types";
 
 type Props = {
   stage: Stage;
-  users: BoardUser[];
+  checkpoints: Checkpoint[]; // sirf is stage ke
+  users: User[];
+  progress: Progress[]; // saari entries
   defaultOpen: boolean;
-  onPillClick: (userId: number, checkpoint: Checkpoint) => void;
-  editing: { userId: number; checkpointId: number } | null;
-  onSaveDeadline: (value: string | null) => void | Promise<void>;
-  onCancelEdit: () => void;
+  onChanged: () => void | Promise<void>;
 };
 
 export default function StageAccordion({
   stage,
+  checkpoints,
   users,
+  progress,
   defaultOpen,
-  onPillClick,
-  editing,
-  onSaveDeadline,
-  onCancelEdit,
+  onChanged,
 }: Props) {
   const [open, setOpen] = useState(defaultOpen);
-  const { done, total } = countPills([stage]);
+  // Kaunsi pill ka deadline edit ho raha hai
+  const [editing, setEditing] = useState<{ userId: number; checkpointId: number } | null>(null);
+
+  // Is stage ki ginti
+  const ids = checkpoints.map((c) => c.id);
+  const { done, total } = summary(progress.filter((p) => ids.includes(p.checkpointId)));
+
+  async function saveDeadline(value: string | null) {
+    if (!editing) return;
+    await api("/api/progress", "PATCH", { ...editing, deadline: value });
+    setEditing(null);
+    await onChanged();
+  }
 
   return (
     <section className="card">
@@ -38,10 +49,8 @@ export default function StageAccordion({
       </button>
 
       {open &&
-        stage.checkpoints.map((cp) => {
-          // Editor sirf us checkpoint ki row ke neeche dikhega jo edit ho raha hai
+        checkpoints.map((cp) => {
           const editUser = editing?.checkpointId === cp.id ? users.find((u) => u.id === editing.userId) : null;
-          const editEntry = editUser ? cp.progress.find((p) => p.userId === editUser.id) : null;
 
           return (
             <Fragment key={cp.id}>
@@ -49,28 +58,30 @@ export default function StageAccordion({
                 <span>{cp.title}</span>
                 <span className="pills">
                   {users.map((u) => {
-                    const entry = cp.progress.find((p) => p.userId === u.id);
+                    const entry = getEntry(progress, u.id, cp.id);
                     if (!entry) return null;
+                    const status = statusOf(entry);
                     return (
                       <StatusPill
                         key={u.id}
                         name={u.name}
-                        status={entry.status}
+                        status={status}
                         isFocus={entry.isFocus}
-                        onClick={() => onPillClick(u.id, cp)}
+                        // DONE pill par click se kuch nahi hota
+                        onClick={() => status !== "DONE" && setEditing({ userId: u.id, checkpointId: cp.id })}
                       />
                     );
                   })}
                 </span>
               </div>
 
-              {editUser && editEntry && (
+              {editUser && (
                 <DeadlineEditor
-                  key={editUser.id} // doosre user par click karo to editor fresh khule
+                  key={editUser.id}
                   label={editUser.name + " - " + cp.title}
-                  initial={editEntry.deadline}
-                  onSave={onSaveDeadline}
-                  onCancel={onCancelEdit}
+                  initial={getEntry(progress, editUser.id, cp.id)?.deadline ?? null}
+                  onSave={saveDeadline}
+                  onCancel={() => setEditing(null)}
                 />
               )}
             </Fragment>

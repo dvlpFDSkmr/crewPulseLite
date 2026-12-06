@@ -1,51 +1,21 @@
-// Shapes of the /api/board reply
-
-export type Status = "PENDING" | "DONE" | "OVERDUE";
+export type User = { id: number; name: string; email: string };
+export type Stage = { id: number; name: string; order: number };
+export type Checkpoint = { id: number; title: string; order: number; stageId: number };
 
 export type Progress = {
   userId: number;
-  status: Status; // effective status (what the screen shows)
-  rawStatus: "PENDING" | "DONE"; // what is saved in the database
-  deadline: string | null; // dates become strings in JSON
+  checkpointId: number;
+  status: "PENDING" | "DONE";
+  deadline: string | null; // JSON mein date string ban jaati hai
   isFocus: boolean;
 };
 
-export type Checkpoint = {
-  id: number;
-  title: string;
-  order: number;
-  progress: Progress[];
-};
-
-export type Stage = {
-  id: number;
-  name: string;
-  order: number;
-  checkpoints: Checkpoint[];
-};
-
-export type Focus = {
-  checkpointId: number;
-  title: string;
-  stageName: string;
-  deadline: string | null;
-};
-
-export type BoardUser = {
-  id: number;
-  name: string;
-  focus: Focus | null;
-};
+// Screen par jo status dikhta hai (OVERDUE yahin nikalta hai)
+export type Status = "PENDING" | "DONE" | "OVERDUE";
 
 export type Board = {
-  users: BoardUser[];
+  users: User[];
   stages: Stage[];
-};
-
-export type FocusReply = {
-  groups: {
-    stageId: number;
-    stageName: string;
-    checkpoints: { checkpointId: number; title: string }[];
-  }[];
+  checkpoints: Checkpoint[];
+  progress: Progress[];
 };

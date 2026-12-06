@@ -1,32 +1,22 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "@/lib/prisma";
 
+// Naya checkpoint + har user ke liye ek progress row
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  try {
-    if (req.method === "POST") {
-      const { title, stageId } = req.body;
-      const id = Number(stageId);
+  if (req.method !== "POST") return res.status(405).end();
 
-      // order = total checkpoints till now + 1
-      const order = (await prisma.checkpoint.count({ where: { stageId: id } })) + 1;
+  const { title, stageId } = req.body;
+  const order = (await prisma.checkpoint.count({ where: { stageId } })) + 1;
+  const users = await prisma.user.findMany({ select: { id: true } });
 
-      // har user ke liye ek progress row
-      const users = await prisma.user.findMany({ select: { id: true } });
+  const checkpoint = await prisma.checkpoint.create({
+    data: {
+      title,
+      stageId,
+      order,
+      progress: { create: users.map((u) => ({ userId: u.id })) },
+    },
+  });
 
-      // add checkpoint in stage, and userprogress also
-      const checkpoint = await prisma.checkpoint.create({
-        data: {
-          title,
-          stageId: id,
-          order,
-          progress: { create: users.map((u) => ({ userId: u.id })) },
-        },
-      });
-      return res.status(201).json(checkpoint);
-    }
-    return res.status(405).end();
-  } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: "Could not save" });
-  }
+  res.status(201).json(checkpoint);
 }

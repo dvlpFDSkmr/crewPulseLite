@@ -1,33 +1,34 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "@/lib/prisma";
 
+// Teen alag kaam, teen alag if. Har ek apna kaam karke seedha return karta hai.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "PATCH") return res.status(405).end();
 
-  try {
-    const { userId, checkpointId, deadline, status, focus } = req.body;
-    const uid = Number(userId);
-    const where = { userId_checkpointId: { userId: uid, checkpointId: Number(checkpointId) } };
+  const { userId, checkpointId, focus, done, deadline } = req.body;
+  const where = { userId_checkpointId: { userId, checkpointId } };
 
-    // Focus: purana band, naya on (dono ek saath, ya koi nahi)
-    if (focus) {
-      const [, row] = await prisma.$transaction([
-        prisma.userProgress.updateMany({ where: { userId: uid }, data: { isFocus: false } }),
-        prisma.userProgress.update({ where, data: { isFocus: true } }),
-      ]);
-      return res.json(row);
-    }
-
-    // Deadline / status
-    let data = {};
-    if (deadline !== undefined) data = { deadline: deadline && new Date(deadline) }; // null = clear
-    if (status === "DONE") data = { status, completedAt: new Date(), isFocus: false };
-    if (status === "PENDING") data = { status, completedAt: null };
-
-    const row = await prisma.userProgress.update({ where, data });
-    return res.json(row);
-  } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: "Could not save" });
+  // 1. Focus: purana band, naya on
+  if (focus) {
+    await prisma.userProgress.updateMany({ where: { userId }, data: { isFocus: false } });
+    return res.json(await prisma.userProgress.update({ where, data: { isFocus: true } }));
   }
+
+  // 2. Done: DONE karo, finish time likho, focus hatao
+  if (done) {
+    return res.json(
+      await prisma.userProgress.update({
+        where,
+        data: { status: "DONE", completedAt: new Date(), isFocus: false },
+      }),
+    );
+  }
+
+  // 3. Deadline: date do ya null (null = deadline hata do)
+  res.json(
+    await prisma.userProgress.update({
+      where,
+      data: { deadline: deadline ? new Date(deadline) : null },
+    }),
+  );
 }

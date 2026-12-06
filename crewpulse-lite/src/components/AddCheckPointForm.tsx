@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
+import { useSubmit } from "@/lib/useSubmit";
 import type { Stage } from "@/types";
 
 export default function AddCheckpointForm({
@@ -11,21 +12,14 @@ export default function AddCheckpointForm({
 }) {
   const [stageId, setStageId] = useState("");
   const [title, setTitle] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { busy, error, run } = useSubmit(onChanged);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
+    run(async () => {
       await api("/api/checkpoints", "POST", { stageId: Number(stageId), title });
-      setTitle(""); // stage wahi rehne do, agle checkpoint ke liye aasani
-      onChanged();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-    setBusy(false);
+      setTitle(""); // stage wahi rehne do
+    });
   }
 
   return (

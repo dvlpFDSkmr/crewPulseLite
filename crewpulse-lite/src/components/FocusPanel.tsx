@@ -1,63 +1,49 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "@/lib/client";
-import type { FocusReply } from "@/types";
+import { useSubmit } from "@/lib/useSubmit";
+import type { Checkpoint, Progress, Stage } from "@/types";
 
-type Props = { userId: number; onChanged: () => void | Promise<void> };
+type Props = {
+  userId: number;
+  stages: Stage[];
+  checkpoints: Checkpoint[];
+  progress: Progress[];
+  onChanged: () => void | Promise<void>;
+};
 
-export default function FocusPanel({ userId, onChanged }: Props) {
-  const [groups, setGroups] = useState<FocusReply["groups"]>([]);
+export default function FocusPanel({ userId, stages, checkpoints, progress, onChanged }: Props) {
   const [choice, setChoice] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSubmit(onChanged);
 
-  // Is user ke pending tasks load karo
-  useEffect(() => {
-    // Slow purana reply naye reply ko overwrite na kare
-    let cancelled = false;
+  // Is user ke PENDING checkpoints ki ids (API ki zaroorat nahi, data pehle se hai)
+  const pendingIds = progress
+    .filter((p) => p.userId === userId && p.status === "PENDING")
+    .map((p) => p.checkpointId);
 
-    api<FocusReply>("/api/focus?userId=" + userId)
-      .then((data) => {
-        if (!cancelled) setGroups(data.groups);
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e.message);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
-  async function save() {
-    setBusy(true);
-    setError("");
-    try {
-      await api("/api/progress", "PATCH", {
-        userId,
-        checkpointId: Number(choice),
-        focus: true,
-      });
+  function save() {
+    run(async () => {
+      await api("/api/progress", "PATCH", { userId, checkpointId: Number(choice), focus: true });
       setChoice("");
-      await onChanged(); // board dobara load
-    } catch (e) {
-      setError((e as Error).message);
-    }
-    setBusy(false);
+    });
   }
 
   return (
     <div>
       <select className="field" value={choice} onChange={(e) => setChoice(e.target.value)}>
         <option value="">Choose a task...</option>
-        {groups.map((g) => (
-          <optgroup key={g.stageId} label={g.stageName}>
-            {g.checkpoints.map((c) => (
-              <option key={c.checkpointId} value={c.checkpointId}>
-                {c.title}
-              </option>
-            ))}
-          </optgroup>
-        ))}
+        {stages.map((s) => {
+          const list = checkpoints.filter((c) => c.stageId === s.id && pendingIds.includes(c.id));
+          if (list.length === 0) return null; // khaali stage mat dikhao
+          return (
+            <optgroup key={s.id} label={s.name}>
+              {list.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </optgroup>
+          );
+        })}
       </select>
       <button className="btn btn-primary" disabled={!choice || busy} onClick={save}>
         Save Focus

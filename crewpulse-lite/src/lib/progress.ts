@@ -1,53 +1,31 @@
-import type { Stage, Status } from "@/types";
+import type { Progress, Status } from "@/types";
 
-// Saari progress entries gino, aur kitni DONE hain
-export function countPills(stages: Stage[]) {
-  let done = 0;
-  let total = 0;
-
-  for (const stage of stages) {
-    for (const cp of stage.checkpoints) {
-      for (const p of cp.progress) {
-        total++;
-        if (p.status === "DONE") done++;
-      }
-    }
-  }
-
-  return { done, total };
+// Aaj ki date "YYYY-MM-DD" (UTC). Deadline ke pehle 10 characters bhi yahi format hain.
+function today() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-// Percent, total 0 ho to 0 (0 se divide nahi hota)
-export function percent(done: number, total: number) {
-  return total ? Math.round((done / total) * 100) : 0;
+// Screen wala status: DONE, OVERDUE (pending + deadline guzar gayi) ya PENDING
+export function statusOf(p: Progress): Status {
+  if (p.status === "DONE") return "DONE";
+  if (p.deadline && p.deadline.slice(0, 10) < today()) return "OVERDUE";
+  return "PENDING";
 }
 
-// Is user ki DONE entries / is user ki saari entries, rounded percent
-export function percentFor(stages: Stage[], userId: number) {
-  let done = 0;
-  let total = 0;
-
-  for (const stage of stages) {
-    for (const cp of stage.checkpoints) {
-      for (const p of cp.progress) {
-        if (p.userId !== userId) continue; // doosre user ki entry chhod do
-        total++;
-        if (p.status === "DONE") done++;
-      }
-    }
-  }
-
-  return percent(done, total);
+// Ek user + ek checkpoint ki entry
+export function getEntry(progress: Progress[], userId: number, checkpointId: number) {
+  return progress.find((p) => p.userId === userId && p.checkpointId === checkpointId);
 }
 
-// Is user ki is checkpoint wali entry ka (effective) status
-export function statusOf(stages: Stage[], userId: number, checkpointId: number): Status {
-  for (const stage of stages) {
-    for (const cp of stage.checkpoints) {
-      if (cp.id !== checkpointId) continue;
-      const entry = cp.progress.find((p) => p.userId === userId);
-      if (entry) return entry.status;
-    }
-  }
-  return "PENDING"; // mila nahi to PENDING maan lo
+// Is user ki focus entry (nahi hai to undefined)
+export function getFocus(progress: Progress[], userId: number) {
+  return progress.find((p) => p.userId === userId && p.isFocus);
+}
+
+// Kisi bhi list ke liye: kitni DONE, kitni total, percent.
+// Poori team: summary(progress). Ek user: summary(progress.filter(...)).
+export function summary(list: Progress[]) {
+  const done = list.filter((p) => p.status === "DONE").length;
+  const total = list.length;
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
 }

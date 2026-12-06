@@ -1,87 +1,72 @@
 import { useState } from "react";
-import FocusPanel from "./FocusPanel";
 import { api } from "@/lib/client";
-import { percentFor, statusOf } from "@/lib/progress";
-import type { BoardUser, Stage } from "@/types";
+import { useSubmit } from "@/lib/useSubmit";
+import { getEntry, getFocus, statusOf, summary } from "@/lib/progress";
+import FocusPanel from "./FocusPanel";
+import type { Checkpoint, Progress, Stage, User } from "@/types";
 
 type Props = {
-  users: BoardUser[];
+  users: User[];
   stages: Stage[];
-  selectedUserId: number | null;
-  onSelect: (id: number | null) => void;
+  checkpoints: Checkpoint[];
+  progress: Progress[];
   onChanged: () => void | Promise<void>;
 };
 
-export default function LiveBoard({ users, stages, selectedUserId, onSelect, onChanged }: Props) {
-  // Kis user ka task abhi "Done" hua (notice dikhane ke liye)
-  const [justDone, setJustDone] = useState<number | null>(null);
-  const [error, setError] = useState("");
+export default function LiveBoard({ users, stages, checkpoints, progress, onChanged }: Props) {
+  // Kis user ka card khula hai (ek hi id, isliye ek khulte hi baaki band)
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const { error, run } = useSubmit(onChanged);
 
-  // Focus task DONE karo, card kholo, board dobara load karo
-  async function markDone(u: BoardUser) {
-    if (!u.focus) return;
-    setError("");
-    try {
-      await api("/api/progress", "PATCH", {
-        userId: u.id,
-        checkpointId: u.focus.checkpointId,
-        status: "DONE",
-      });
-      setJustDone(u.id);
-      onSelect(u.id); // card khula rahe, taaki next-task dropdown dikhe
-      await onChanged();
-    } catch (e) {
-      setError((e as Error).message);
-    }
+  function markDone(userId: number, checkpointId: number) {
+    run(() => api("/api/progress", "PATCH", { userId, checkpointId, done: true }));
   }
 
   return (
     <div>
       <h3>Live Board</h3>
+      {error && <div className="error">{error}</div>}
 
       {users.map((u) => {
-        const selected = selectedUserId === u.id;
+        const selected = selectedId === u.id;
+        const focus = getFocus(progress, u.id);
+        const cp = focus && checkpoints.find((c) => c.id === focus.checkpointId);
+        const stage = cp && stages.find((s) => s.id === cp.stageId);
+        const { pct } = summary(progress.filter((p) => p.userId === u.id));
 
         return (
           <div key={u.id} className={"live-card" + (selected ? " selected" : "")}>
-            {/* onClick sirf head par. Click par justDone bhi saaf */}
-            <div
-              className="live-head"
-              onClick={() => {
-                setJustDone(null);
-                onSelect(selected ? null : u.id);
-              }}>
-              <strong>{u.name}</strong> <span className="muted">{percentFor(stages, u.id)}%</span>
-              {u.focus ? (
+            {/* onClick sirf head par, taaki andar ke buttons card ko toggle na karein */}
+            <div className="live-head" onClick={() => setSelectedId(selected ? null : u.id)}>
+              <strong>{u.name}</strong> <span className="muted">{pct}%</span>
+              {focus && cp ? (
                 <div>
-                  Focusing on: <b>{u.focus.title}</b>
+                  Focusing on: <b>{cp.title}</b>
                   <span className="muted">
                     {" "}
-                    - {u.focus.stageName} - deadline {u.focus.deadline?.slice(0, 10) ?? "none"}{" "}
+                    - {stage?.name} - deadline {focus.deadline?.slice(0, 10) ?? "none"}{" "}
                   </span>
-                  <span className={"pill pill-" + statusOf(stages, u.id, u.focus.checkpointId).toLowerCase()}>
-                    {statusOf(stages, u.id, u.focus.checkpointId)}
-                  </span>
+                  <span className={"pill pill-" + statusOf(focus).toLowerCase()}>{statusOf(focus)}</span>
                 </div>
               ) : (
                 <div className="muted">No focus set - Click to choose</div>
               )}
             </div>
 
-            {/* Button .live-head ke BAAHAR, taaki click se card toggle na ho */}
-            {u.focus && (
-              <button className="btn" onClick={() => markDone(u)}>
+            {focus && (
+              <button className="btn" onClick={() => markDone(u.id, focus.checkpointId)}>
                 Mark Done
               </button>
             )}
-            {selected && error && <div className="error">{error}</div>}
 
             {selected && (
-              <>
-                {justDone === u.id && <div className="notice">Done. Choose the next task.</div>}
-                {/* key badalta hai to dropdown dobara load hota hai, aur finished task list se hat jaata hai */}
-                <FocusPanel key={u.id + "-" + (u.focus?.checkpointId ?? "none")} userId={u.id} onChanged={onChanged} />
-              </>
+              <FocusPanel
+                userId={u.id}
+                stages={stages}
+                checkpoints={checkpoints}
+                progress={progress}
+                onChanged={onChanged}
+              />
             )}
           </div>
         );
