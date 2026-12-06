@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import { summary } from "@/lib/progress";
+import { percent } from "@/lib/progress";
 import type { Board } from "@/types";
 import AddUserForm from "@/components/AddUserForm";
 import AddStageForm from "@/components/AddStageForm";
@@ -32,14 +32,12 @@ export default function Home() {
   if (!board) return <p>Loading...</p>;
 
   const { users, stages, checkpoints, progress } = board;
-  const { done, total, pct } = summary(progress);
+  const pct = percent(progress);
 
   return (
     <div>
       <div className="card">
-        <strong>
-          Team progress {pct}% ({done} of {total})
-        </strong>
+        <div>Team progress {pct}%</div>
         <div className="progress-track">
           <div className="progress-fill" style={{ width: pct + "%" }} />
         </div>

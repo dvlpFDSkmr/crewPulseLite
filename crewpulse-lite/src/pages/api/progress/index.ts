@@ -13,11 +13,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.json(await prisma.userProgress.update({ where, data: { isFocus: true } }));
   }
 
-  // Warna Done: DONE karo, finish time likho, focus hatao
+  // Warna Done: DONE karo, focus hatao
   res.json(
     await prisma.userProgress.update({
       where,
-      data: { status: "DONE", completedAt: new Date(), isFocus: false },
+      data: { status: "DONE", isFocus: false },
     }),
   );
 }

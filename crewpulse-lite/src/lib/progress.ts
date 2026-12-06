@@ -10,9 +10,9 @@ export function getFocus(progress: Progress[], userId: number) {
   return progress.find((p) => p.userId === userId && p.isFocus);
 }
 
-
-export function summary(list: Progress[]) {
+// DONE entries ka percent. Poori team: percent(progress). Ek user: percent(progress.filter(...))
+export function percent(list: Progress[]) {
+  if (list.length === 0) return 0; // 0 se divide nahi hota
   const done = list.filter((p) => p.status === "DONE").length;
-  const total = list.length;
-  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  return Math.round((done / list.length) * 100);
 }

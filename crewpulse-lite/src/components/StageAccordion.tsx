@@ -13,9 +13,6 @@ type Props = {
 
 export default function StageAccordion({ stage, checkpoints, users, progress, defaultOpen }: Props) {
   const [open, setOpen] = useState(defaultOpen);
-
-  // Checkpoint tab "done" jab SAARE users ne use DONE kiya ho
-  // (users.length > 0 isliye, warna koi user na ho to sab done dikhta)
   const done = checkpoints.filter(
     (cp) => users.length > 0 && users.every((u) => getEntry(progress, u.id, cp.id)?.status === "DONE"),
   ).length;

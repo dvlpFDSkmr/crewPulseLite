@@ -1,110 +1,40 @@
 import "dotenv/config";
 import { prisma } from "@/lib/prisma";
 
-const users = [
-  { name: "Dev", email: "dev@crewpulse.test" },
-];
-
-const stages = [
-  {
-    name: "TypeScript",
-    order: 1,
-    checkpoints: ["TypeScript Basics", "Objects & Interfaces", "Generics"],
-  },
-  {
-    name: "React",
-    order: 2,
-    checkpoints: ["Components & JSX", "React Hooks", "Context API"],
-  },
-];
-
-// Sample progress: kaun DONE hai, kiska focus kya hai
-const sampleProgress: {
-  email: string;
-  title: string;
-  status?: "PENDING" | "DONE";
-  completedAt?: Date;
-  isFocus?: boolean;
-}[] = [
-  { email: "dev@crewpulse.test", title: "React Hooks", status: "DONE", completedAt: new Date() },
-  { email: "dev@crewpulse.test", title: "Promises", isFocus: true },
-];
-
-async function seedUsers() {
-  for (const user of users) {
-    await prisma.user.upsert({
-      where: { email: user.email },
-      update: { name: user.name },
-      create: user,
-    });
-  }
-}
-
-async function seedStagesAndCheckpoints() {
-  for (const stageData of stages) {
-    const stage = await prisma.stage.upsert({
-      where: { name: stageData.name },
-      update: { order: stageData.order },
-      create: { name: stageData.name, order: stageData.order },
-    });
-
-    for (let i = 0; i < stageData.checkpoints.length; i++) {
-      const title = stageData.checkpoints[i];
-      const order = i + 1;
-
-      await prisma.checkpoint.upsert({
-        where: { stageId_title: { stageId: stage.id, title } },
-        update: { order },
-        create: { title, order, stageId: stage.id },
-      });
-    }
-  }
-}
-
-// Har user ke liye har checkpoint ki ek PENDING row
-async function seedEmptyProgress() {
-  const allUsers = await prisma.user.findMany();
-  const checkpoints = await prisma.checkpoint.findMany();
-
-  for (const user of allUsers) {
-    for (const checkpoint of checkpoints) {
-      await prisma.userProgress.upsert({
-        where: { userId_checkpointId: { userId: user.id, checkpointId: checkpoint.id } },
-        update: {},
-        create: { userId: user.id, checkpointId: checkpoint.id, status: "PENDING" },
-      });
-    }
-  }
-}
-
-async function seedSampleProgress() {
-  for (const item of sampleProgress) {
-    const { email, title, ...changes } = item;
-
-    const user = await prisma.user.findUnique({ where: { email } });
-    const checkpoint = await prisma.checkpoint.findFirst({ where: { title } });
-    if (!user || !checkpoint) continue;
-
-    await prisma.userProgress.update({
-      where: { userId_checkpointId: { userId: user.id, checkpointId: checkpoint.id } },
-      data: changes,
-    });
-  }
-}
-
 async function main() {
-  await seedUsers();
-  await seedStagesAndCheckpoints();
-  await seedEmptyProgress();
-  await seedSampleProgress();
+  // 1 user
+  const dev = await prisma.user.create({
+    data: { name: "Dev", email: "dev@crewpulse.test" },
+  });
 
-  const [u, s, c, p] = await Promise.all([
-    prisma.user.count(),
-    prisma.stage.count(),
-    prisma.checkpoint.count(),
-    prisma.userProgress.count(),
-  ]);
-  console.log(`Seeded: ${u} users, ${s} stages, ${c} checkpoints, ${p} progress rows`);
+  // 1 stage, 4 checkpoints, ek hi call mein
+  const stage = await prisma.stage.create({
+    data: {
+      name: "JavaScript Foundations",
+      order: 1,
+      checkpoints: {
+        create: [
+          { title: "Variables & Data Types", order: 1 },
+          { title: "Functions", order: 2 },
+          { title: "Promises", order: 3 },
+          { title: "Async/Await", order: 4 },
+        ],
+      },
+    },
+    include: { checkpoints: true },
+  });
+
+  // Dev ke liye har checkpoint ki ek row: pehla DONE, Promises focus, baaki PENDING
+  await prisma.userProgress.createMany({
+    data: stage.checkpoints.map((c) => ({
+      userId: dev.id,
+      checkpointId: c.id,
+      status: c.order === 1 ? "DONE" : "PENDING",
+      isFocus: c.order === 3,
+    })),
+  });
+
+  console.log("Seeded: 1 user, 1 stage, 4 checkpoints, 4 progress rows");
 }
 
 main()
@@ -112,6 +42,4 @@ main()
     process.exitCode = 1;
     console.error(e);
   })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .finally(() => prisma.$disconnect());

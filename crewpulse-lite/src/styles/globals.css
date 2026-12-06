@@ -19,7 +19,7 @@ body {
 
 /* White box */
 .card {
-  background: white;
+  background: rgb(249, 227, 179);
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -38,7 +38,8 @@ body {
   cursor: pointer;
 }
 .btn-primary {
-  background: #0f766e;
+  background: #0a1a19;
+  border-radius: 5px;
   color: white;
   border: none;
 }
@@ -78,8 +79,8 @@ body {
 .row {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
-  border-top: 1px solid #ddd;
+  padding: 9px 0;
+  border-top: 1px solid #1916e5;
 }
 .pills {
   display: flex;
@@ -95,11 +96,8 @@ body {
 .pill-done {
   background: #bbf7d0; /* green */
 }
-.pill-pending {
-  background: #e5e7eb; /* grey */
-}
 .pill-focus {
-  outline: 2px solid blue; /* focus = blue ring */
+  background-color: rgb(219, 240, 86);
 }
 
 /* Live board */
@@ -123,6 +121,6 @@ body {
   margin-top: 8px;
 }
 .progress-fill {
-  background: #0f766e;
+  background: #2b25e0;
   height: 100%;
 }
