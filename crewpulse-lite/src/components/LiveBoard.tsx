@@ -38,7 +38,9 @@ export default function LiveBoard({ users, stages, checkpoints, progress, onChan
           <div key={u.id} className={"live-card" + (selected ? " selected" : "")}>
             {/* onClick sirf head par, taaki andar ke buttons card ko toggle na karein */}
             <div className="live-head" onClick={() => setSelectedId(selected ? null : u.id)}>
-              <strong>{u.name}</strong> <span className="muted">{pct}%</span>
+              <strong>{u.name}</strong>
+             <div className="muted"><b>Total Progress :</b> {pct}%</div>
+             <br />
 
               {focus && cp ? (
                 <div>
@@ -46,7 +48,7 @@ export default function LiveBoard({ users, stages, checkpoints, progress, onChan
                   <span className="muted"> - {stage?.name}</span>
                 </div>
               ) : (
-                <div className="muted">No focus set - Click to choose</div>
+                <div className="muted">Click to choose</div>
               )}
             </div>
 

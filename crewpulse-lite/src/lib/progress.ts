@@ -10,8 +10,7 @@ export function getFocus(progress: Progress[], userId: number) {
   return progress.find((p) => p.userId === userId && p.isFocus);
 }
 
-// Kisi bhi list ke liye: kitni DONE, kitni total, percent.
-// Poori team: summary(progress). Ek user: summary(progress.filter(...)).
+
 export function summary(list: Progress[]) {
   const done = list.filter((p) => p.status === "DONE").length;
   const total = list.length;

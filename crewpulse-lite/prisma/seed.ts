@@ -3,30 +3,18 @@ import { prisma } from "@/lib/prisma";
 
 const users = [
   { name: "Dev", email: "dev@crewpulse.test" },
-  { name: "Jhon", email: "jhon@crewpulse.test" },
-  { name: "Aman", email: "aman@crewpulse.test" },
 ];
 
 const stages = [
   {
-    name: "JavaScript Foundations",
-    order: 1,
-    checkpoints: ["Variables & Data Types", "Functions", "Promises", "Async/Await"],
-  },
-  {
     name: "TypeScript",
-    order: 2,
+    order: 1,
     checkpoints: ["TypeScript Basics", "Objects & Interfaces", "Generics"],
   },
   {
     name: "React",
-    order: 3,
+    order: 2,
     checkpoints: ["Components & JSX", "React Hooks", "Context API"],
-  },
-  {
-    name: "Next.js & Databases",
-    order: 4,
-    checkpoints: ["API Routes", "SQL Basics", "ORM"],
   },
 ];
 
@@ -38,9 +26,8 @@ const sampleProgress: {
   completedAt?: Date;
   isFocus?: boolean;
 }[] = [
-  { email: "dev@crewpulse.test", title: "Variables & Data Types", status: "DONE", completedAt: new Date() },
+  { email: "dev@crewpulse.test", title: "React Hooks", status: "DONE", completedAt: new Date() },
   { email: "dev@crewpulse.test", title: "Promises", isFocus: true },
-  { email: "jhon@crewpulse.test", title: "Variables & Data Types", status: "DONE", completedAt: new Date() },
 ];
 
 async function seedUsers() {
