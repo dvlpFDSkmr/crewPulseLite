@@ -9,18 +9,22 @@ import StageAccordion from "@/components/StageAccordion";
 import LiveBoard from "@/components/LiveBoard";
 
 export default function Home() {
+  // initially board starts as null nothing loaded yet
   const [board, setBoard] = useState<Board | null>(null);
 
   async function load() {
+    // fetches and replace the state... onChanged
     setBoard(await api("/api/board"));
   }
 
   useEffect(() => {
+    // [] : runs on 1st render, calls api directly instead of load(), inital render
     api("/api/board").then(setBoard);
   }, []);
 
   if (!board) return <p>Loading...</p>;
 
+  // destr values from board object, and %age from progress
   const { users, stages, checkpoints, progress } = board;
   const pct = percent(progress);
 
@@ -48,6 +52,7 @@ export default function Home() {
               stage={s}
               checkpoints={checkpoints.filter((c) => c.stageId === s.id)}
               users={users}
+              // progress is from UserProgress table
               progress={progress}
             />
           ))}

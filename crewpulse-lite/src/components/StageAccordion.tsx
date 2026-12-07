@@ -12,9 +12,10 @@ export default function StageAccordion({ stage, checkpoints, users, progress }: 
   // false = band, true = khula
   const [open, setOpen] = useState(false);
 
-  // checkpoint tab done jab sab users ne DONE kiya ho
+  // doncCount when all users finished checkpoints, 1 row all users should finish a CP 
   let doneCount = 0;
   for (const cp of checkpoints) {
+    // For every checkpoint in this stage, collect its progress rows. It counts as done only when the list is not empty & every row is DONE. So with 3 users, a checkpoint is done only after all 3 finish it.
     const rows = progress.filter((p) => p.checkpointId === cp.id);
     if (rows.length > 0 && rows.every((p) => p.status === "DONE")) {
       doneCount++;
@@ -41,7 +42,7 @@ export default function StageAccordion({ stage, checkpoints, users, progress }: 
                   const row = progress.find((p) => p.userId === u.id && p.checkpointId === cp.id);
                   if (!row) return null;
 
-                  // done: ✅ naam, in progress: ⏳ naam, not done: naam (TBD)
+                  // done: ✅ name, in progress: ⏳ name, not done: name (TBD)
                   if (row.status === "DONE") {
                     return (
                       <span key={u.id} className="user done">

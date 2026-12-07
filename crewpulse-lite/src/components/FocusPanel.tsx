@@ -12,8 +12,6 @@ type Props = {
 
 export default function FocusPanel({ userId, stages, checkpoints, progress, onSaved }: Props) {
   const [choice, setChoice] = useState("");
-
-  // is user ke PENDING tasks ki ids
   const pendingIds = progress
     .filter((p) => p.userId === userId && p.status === "PENDING")
     .map((p) => p.checkpointId);
@@ -37,6 +35,7 @@ export default function FocusPanel({ userId, stages, checkpoints, progress, onSa
           const tasks = checkpoints.filter((c) => c.stageId === s.id && pendingIds.includes(c.id));
           if (tasks.length === 0) return null;
 
+          // <optgroup label=stage> groups options visually. value is the checkpoint id.
           return (
             <optgroup key={s.id} label={s.name}>
               {tasks.map((c) => (

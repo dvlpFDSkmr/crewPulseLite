@@ -16,6 +16,7 @@ export default function AddCheckpointForm({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     try {
+      // stageId is string has to be converted to number
       await api("/api/checkpoints", "POST", { stageId: Number(stageId), title });
       setTitle("");
       setError("");
@@ -29,6 +30,7 @@ export default function AddCheckpointForm({
     <form className="line" onSubmit={submit}>
       <b>Checkpoint</b>
       <select required value={stageId} onChange={(e) => setStageId(e.target.value)}>
+        {/* Checkpoint dropdiwn */}
         <option value="">stage</option>
         {stages.map((s) => (
           <option key={s.id} value={s.id}>

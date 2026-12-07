@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
 
+// onChanged handles changes
 export default function AddUserForm({ onChanged }: { onChanged: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -13,6 +14,7 @@ export default function AddUserForm({ onChanged }: { onChanged: () => void }) {
       setName("");
       setEmail("");
       setError("");
+      // onChanged() makes Home reload the board, so the new user appears everywhere.
       onChanged();
     } catch (err) {
       setError((err as Error).message);

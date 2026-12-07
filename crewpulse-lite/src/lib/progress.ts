@@ -1,8 +1,8 @@
-// One pure function: percent(list)
+// Pure function: percent(list), no state etc.
 
 import type { Progress } from "@/types";
 
-// DONE entries ka percent. Poori team: percent(progress). Ek user: percent(progress.filter(...))
+// list : Total CKPs left of all combined users, done is what's DONE
 export function percent(list: Progress[]) {
   if (list.length === 0) return 0; // 0 se divide nahi hota
   const done = list.filter((p) => p.status === "DONE").length;
