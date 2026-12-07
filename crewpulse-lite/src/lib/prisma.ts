@@ -19,7 +19,6 @@ const g = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
-// Resusing the client otherwise create a new connection
-// globalThis causes reload not to make a new connection
+// Resusing the client otherwise create a new connection, globalThis causes reload not to make a new connection
 export const prisma = g.prisma ?? new PrismaClient({ adapter });
 if (process.env.NODE_ENV !== "production") g.prisma = prisma;

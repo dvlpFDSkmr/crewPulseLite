@@ -11,7 +11,7 @@ async function main() {
   await prisma.stage.deleteMany();
   await prisma.user.deleteMany();
 
-  // after deleting makes Ids start from 1 again
+  // after deleting makes Ids start from 1 again, Run raw SQL string. seed.
   console.log("Resetting ID sequences...");
   await prisma.$executeRawUnsafe(`ALTER SEQUENCE "User_id_seq" RESTART WITH 1;`);
   await prisma.$executeRawUnsafe(`ALTER SEQUENCE "Stage_id_seq" RESTART WITH 1;`);
@@ -59,5 +59,5 @@ main()
   .catch((e) => {
     process.exitCode = 1;
     console.error(e);
-  })
+  }) // Close the pool so scripts can exit.
   .finally(() => prisma.$disconnect());
