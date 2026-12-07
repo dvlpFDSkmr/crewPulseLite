@@ -1,6 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
+// Single source of truth for tables, columns, relations, unique rules, enum ProgressStatus
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
@@ -18,21 +16,22 @@ enum ProgressStatus {
   DONE
 }
 
+// User and Checkpoint [MANY TO MANY]
 model User {
-  id        Int      @id @default(autoincrement())
+  id        Int            @id @default(autoincrement())
   name      String
-  email     String   @unique
-  createdAt DateTime @default(now())
-
-  progress UserProgress[]
+  email     String         @unique
+  createdAt DateTime       @default(now())
+  // User to UserProgress [1 TO MANY]
+  progress  UserProgress[]
 }
 
 model Stage {
-  id        Int      @id @default(autoincrement())
-  name      String   @unique
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
-
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+  // Stage to Checkpoint [1 TO MANY]
   checkpoints Checkpoint[]
 }
 
@@ -44,9 +43,9 @@ model Checkpoint {
   stageId     Int
   stage       Stage   @relation(fields: [stageId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-
-  progress UserProgress[]
+  createdAt DateTime       @default(now())
+  // Checkpoint to UserProgress [1 TO MANY]
+  progress  UserProgress[]
 
   @@unique([stageId, title])
 }
@@ -56,7 +55,7 @@ model UserProgress {
   userId       Int
   checkpointId Int
   status       ProgressStatus @default(PENDING)
-  isFocus      Boolean        @default(false)
+  isFocus      Boolean        @default(false) // user's current task
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 

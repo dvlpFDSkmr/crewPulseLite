@@ -1,3 +1,5 @@
+// One pure function: percent(list)
+
 import type { Progress } from "@/types";
 
 // DONE entries ka percent. Poori team: percent(progress). Ek user: percent(progress.filter(...))

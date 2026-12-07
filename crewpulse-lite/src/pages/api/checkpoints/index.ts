@@ -1,3 +1,4 @@
+// POST: create checkpoint + progress rows for all users.
 import type { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "@/lib/prisma";
 

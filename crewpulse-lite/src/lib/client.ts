@@ -1,4 +1,4 @@
-// Browser se har API call ke liye ek function
+// Browser helper api(url, method, body) around fetch.
 export async function api(url: string, method = "GET", body?: object) {
   const res = await fetch(url, {
     method: method,
